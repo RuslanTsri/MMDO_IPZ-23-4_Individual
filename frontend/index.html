@@ -6,6 +6,14 @@
     <title>Universal MMDO Solver | IPZ Edition</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
     <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -15,9 +23,7 @@
         <p class="subtitle">Спеціально для ІПЗ-23-4 (Цимбалюк Руслан)</p>
     </header>
 
-
     <div class="app-layout">
-
         <div class="left-panel">
             <div class="input-wrapper" style="width: 100%; margin-top: 10px;">
                 <label>Метод розв'язання:</label>
@@ -71,7 +77,6 @@
                 </div>
                 <div id="matrixSection"></div>
             </section>
-
         </div>
 
         <div class="right-panel">
@@ -91,8 +96,22 @@
                     <p>Заповніть дані зліва та натисніть "Розрахувати"</p>
                 </div>
             </div>
-        </div>
 
+            <button id="ai-toggle-btn" class="btn btn-accent" style="display: none; position: absolute; bottom: 20px; right: 20px; border-radius: 50%; width: 60px; height: 60px; box-shadow: 0 4px 12px rgba(16,185,129,0.4); z-index: 100;" onclick="openAIModal()">
+                <i class="fa-solid fa-robot" style="font-size: 1.5rem;"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="aiModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeAIModal()">&times;</span>
+        <h3 style="color: var(--primary); margin-top: 0;"><i class="fa-solid fa-wand-magic-sparkles"></i> Інтелектуальний аналіз (LaTeX)</h3>
+        <hr style="border: 0; border-top: 1px solid var(--border); margin-bottom: 15px;">
+        <div id="ai-response-text" style="font-size: 1.1rem; color: var(--text); line-height: 1.8;">
+            Натисніть кнопку, щоб отримати аналіз...
+        </div>
     </div>
 </div>
 
@@ -103,7 +122,6 @@
 
         document.getElementById('matrixSectionCard').style.display = 'block';
 
-        // --- ЦІЛЬОВА ФУНКЦІЯ ---
         let html = '<h3 style="margin-top: 0; font-size: 1.1rem;">Цільова функція (Z):</h3><div class="equation-row"><span class="math-symbol">Z = </span>';
         for(let i=1; i<=vars; i++) {
             html += `<input type="number" id="z_${i}" placeholder="0" oninput="updatePreviews()">`;
@@ -117,7 +135,6 @@
                  </select></div>`;
         html += `<div id="preview_z" class="equation-preview">Z = 0 &rarr; min</div>`;
 
-        // --- СИСТЕМА ОБМЕЖЕНЬ ---
         html += '<h3 style="margin-top: 20px; font-size: 1.1rem;">Система обмежень:</h3>';
         for(let i=1; i<=cons; i++) {
             html += `<div class="equation-row">`;
@@ -170,30 +187,22 @@
         const solveMethod = document.getElementById('solveMethodType').value;
 
         if (solveMethod === 'graphical') {
-            // РОЗУМНЕ ЗАПОВНЕННЯ ДЛЯ ГРАФІЧНОГО МЕТОДУ (2 Змінні)
             document.getElementById('varsCount').value = 2;
             document.getElementById('constCount').value = 3;
             generateMatrix();
 
-            // Z = 3x1 + 2x2 -> max
-            document.getElementById('z_1').value = 3;
-            document.getElementById('z_2').value = 2;
+            document.getElementById('z_1').value = 3; document.getElementById('z_2').value = 2;
             document.getElementById('methodSelect').value = 'max';
 
-            // Обмеження 1: 1x1 + 2x2 <= 6
             document.getElementById('a_1_1').value = 1; document.getElementById('a_1_2').value = 2;
             document.getElementById('sign_1').value = '<='; document.getElementById('b_1').value = 6;
 
-            // Обмеження 2: 2x1 + 1x2 <= 8
             document.getElementById('a_2_1').value = 2; document.getElementById('a_2_2').value = 1;
             document.getElementById('sign_2').value = '<='; document.getElementById('b_2').value = 8;
 
-            // Обмеження 3: -1x1 + 1x2 <= 1
             document.getElementById('a_3_1').value = -1; document.getElementById('a_3_2').value = 1;
             document.getElementById('sign_3').value = '<='; document.getElementById('b_3').value = 1;
-
         } else {
-            // СТАНДАРТНЕ ЗАПОВНЕННЯ ДЛЯ М-МЕТОДУ (5 Змінних)
             document.getElementById('varsCount').value = 5;
             document.getElementById('constCount').value = 3;
             generateMatrix();
@@ -203,22 +212,18 @@
             document.getElementById('methodSelect').value = 'min';
 
             [1, 1, 1, 1, 1].forEach((v, j) => document.getElementById(`a_1_${j+1}`).value = v);
-            document.getElementById('sign_1').value = '=';
-            document.getElementById('b_1').value = 1;
+            document.getElementById('sign_1').value = '='; document.getElementById('b_1').value = 1;
 
             const tin = [45, 10, 40, 35, 20];
             tin.forEach((v, j) => document.getElementById(`a_2_${j+1}`).value = v);
-            document.getElementById('sign_2').value = '<=';
-            document.getElementById('b_2').value = 40;
+            document.getElementById('sign_2').value = '<='; document.getElementById('b_2').value = 40;
 
             const zinc = [40, 80, 30, 25, 70];
             zinc.forEach((v, j) => document.getElementById(`a_3_${j+1}`).value = v);
-            document.getElementById('sign_3').value = '>=';
-            document.getElementById('b_3').value = 20;
+            document.getElementById('sign_3').value = '>='; document.getElementById('b_3').value = 20;
         }
-
         updatePreviews();
-        clearResults(); // Очищаємо екран при заповненні нових даних
+        clearResults();
     }
 
     async function solve() {
@@ -256,6 +261,8 @@
                 <h2 style="color: var(--primary);">Обчислення...</h2>
             </div>`;
 
+        document.getElementById('ai-toggle-btn').style.display = 'none';
+
         try {
             const response = await fetch('/api/v1/solve', {
                 method: 'POST',
@@ -266,12 +273,14 @@
             const res = await response.json();
 
             if(res.success) {
+                window.lastResult = res.data;
+                document.getElementById('ai-toggle-btn').style.display = 'block';
+
                 let html = `
                 <div class="result-status" style="margin-top: 20px;">
                     <h2><i class="fa-solid fa-square-check" style="margin-right: 8px;"></i>${res.data.status}</h2>`;
 
                 if (res.data.objectiveValue !== undefined) {
-                    // Якщо є простий дріб для Z, виводимо його
                     let valStr = res.data.objectiveValue;
                     if (res.data.objectiveFrac) {
                         valStr += ` <span style="color:var(--text-muted); font-size:0.9em;">[${res.data.objectiveFrac}]</span>`;
@@ -296,8 +305,6 @@
                     resultsDiv.innerHTML = html;
                 }
                 else if (res.data.type === 'graphical' && res.data.polygon) {
-
-                    // Формуємо красивий вивід оптимальної точки M* з дробами
                     const bpX = res.data.bestPoint.xFrac ? `${res.data.bestPoint.x} [${res.data.bestPoint.xFrac}]` : res.data.bestPoint.x;
                     const bpY = res.data.bestPoint.yFrac ? `${res.data.bestPoint.y} [${res.data.bestPoint.yFrac}]` : res.data.bestPoint.y;
 
@@ -311,12 +318,10 @@
                             <h4>Координати вершин (перевірка Z):</h4>
                             <ul>
                                 ${res.data.allValidPoints.map(p => {
-                        // Форматуємо кожну вершину
                         let px = p.xFrac ? `${p.x} [${p.xFrac}]` : p.x;
                         let py = p.yFrac ? `${p.y} [${p.yFrac}]` : p.y;
                         let pz = p.zFrac ? `${p.z} [${p.zFrac}]` : p.z;
                         let isOpt = p.z === res.data.objectiveValue ? '<b style="color:var(--primary); marginLeft: 5px;">(Оптимум)</b>' : '';
-
                         return `<li>M(${px}; ${py}) &rarr; Z = <b>${pz}</b> ${isOpt}</li>`;
                     }).join('')}
                             </ul>
@@ -368,8 +373,10 @@
         }
     }
 
-    // === ФУНКЦІЇ ДЛЯ КЕРУВАННЯ ІНТЕРФЕЙСОМ ===
     function clearResults() {
+        window.lastResult = undefined;
+        document.getElementById('ai-toggle-btn').style.display = 'none';
+
         document.getElementById('results').innerHTML = `
             <div class="empty-state">
                 <h2 style="font-size: 3rem; margin-bottom: 10px; color: #cbd5e1;"><i class="fa-solid fa-chart-column"></i></h2>
@@ -377,23 +384,74 @@
             </div>`;
     }
 
+    // ЛОГІКА МОДАЛЬНОГО ВІКНА ШІ
+    async function openAIModal() {
+        const modal = document.getElementById('aiModal');
+        const responseText = document.getElementById('ai-response-text');
+
+        if (typeof window.lastResult === 'undefined') {
+            alert("Помилка: дані розрахунку не знайдено!");
+            return;
+        }
+
+        modal.style.display = 'block';
+        responseText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Аналізую матрицю та формую LaTeX звіти... Зачекайте ⏳';
+
+        try {
+            const simplifiedData = {
+                objectiveValue: window.lastResult.objectiveValue,
+                finalIteration: window.lastResult.iterations ? window.lastResult.iterations[window.lastResult.iterations.length - 1] : null
+            };
+
+            const response = await fetch('/api/v1/explain', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(simplifiedData)
+            });
+
+            const res = await response.json();
+            if (res.success) {
+                responseText.innerHTML = res.explanation.replace(/\n/g, '<br>');
+
+                if (window.MathJax) {
+                    MathJax.typesetPromise([responseText]).catch(function (err) {
+                        console.error('MathJax error: ', err.message);
+                    });
+                }
+            } else {
+                responseText.innerText = "Помилка ШІ: " + res.error;
+            }
+        } catch (e) {
+            responseText.innerText = "Помилка зв'язку з сервером. Перевірте підключення до Інтернету.";
+        }
+    }
+
+    function closeAIModal() {
+        document.getElementById('aiModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('aiModal');
+        if (event.target == modal) {
+            closeAIModal();
+        }
+    }
+
     window.onload = () => {
         generateMatrix();
 
-        // 1. Слухач на зміну методу розв'язання
         document.getElementById('solveMethodType').addEventListener('change', function(e) {
             const varsInput = document.getElementById('varsCount');
             if (e.target.value === 'graphical') {
-                varsInput.value = 2; // Примусово 2 змінні
-                varsInput.disabled = true; // Блокуємо зміну
+                varsInput.value = 2;
+                varsInput.disabled = true;
             } else {
-                varsInput.disabled = false; // Розблоковуємо для М-методу
+                varsInput.disabled = false;
             }
-            generateMatrix(); // Перемальовуємо матрицю
-            clearResults();   // МИТТЄВО очищаємо праву панель!
+            generateMatrix();
+            clearResults();
         });
 
-        // 2. Очищаємо праву панель при зміні розмірності вручну
         document.getElementById('varsCount').addEventListener('input', clearResults);
         document.getElementById('constCount').addEventListener('input', clearResults);
     };

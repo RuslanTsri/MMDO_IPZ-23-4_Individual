@@ -1,4 +1,4 @@
-const { math } = require('../math/mathUtils'); // Підключаємо математичний рушій
+const { math } = require('../math/mathUtils');
 
 class GraphicalSolver {
     constructor(objective, constraints, isMin) {
@@ -34,14 +34,14 @@ class GraphicalSolver {
             status: "Оптимальний план знайдено",
             type: "graphical",
             objectiveValue: this.round(bestZ),
-            objectiveFrac: this.getFractionString(bestZ), // Зберігаємо дріб для Z
+            objectiveFrac: this.getFractionString(bestZ),
             bestPoint: {
                 x: this.round(bestPoint.x),
                 y: this.round(bestPoint.y),
-                xFrac: this.getFractionString(bestPoint.x), // Дріб для X
-                yFrac: this.getFractionString(bestPoint.y)  // Дріб для Y
+                xFrac: this.getFractionString(bestPoint.x),
+                yFrac: this.getFractionString(bestPoint.y)
             },
-            polygon: sortedPolygon.map(p => ({ x: this.round(p.x), y: this.round(p.y) })), // Для графіка потрібні звичайні числа
+            polygon: sortedPolygon.map(p => ({ x: this.round(p.x), y: this.round(p.y) })),
             allValidPoints: evaluatedPoints.map(p => ({
                 x: this.round(p.x),
                 y: this.round(p.y),
@@ -53,13 +53,11 @@ class GraphicalSolver {
         };
     }
 
-    // --- НОВА ФУНКЦІЯ: Перетворення у простий дріб ---
     getFractionString(num) {
         try {
             const f = math.fraction(num);
-            if (f.d === 1) return null; // Якщо число ціле (знаменник 1), дріб не потрібен
+            if (f.d === 1) return null;
 
-            // Захист від похибок рухомої коми (якщо дріб виходить монструозним)
             if (f.d > 1000) {
                 const roundedF = math.fraction(this.round(num));
                 if (roundedF.d === 1) return null;

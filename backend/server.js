@@ -1,9 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-
-// Імпортуємо Фабрику (Фабрика сама підтягне потрібні будівельники та солвери)
 const SolverFactory = require('./services/SolverFactory');
+const AIService = require('./services/AIService'); // Імпортуй AIService
 
 const app = express();
 app.use(cors());
@@ -12,20 +11,23 @@ app.use(express.static(path.join(__dirname, '../frontend')));
 
 app.post('/api/v1/solve', (req, res) => {
     try {
-        // Зчитуємо solveMethod з тіла запиту
         const { objective, constraints, method, solveMethod } = req.body;
-
-        // Фабрика створює потрібний екземпляр солвера (SimplexSolver або GraphicalSolver)
         const solver = SolverFactory.getSolver(solveMethod, objective, constraints, method === 'min');
-
-        // Запускаємо обрахунки обраним методом
         const result = solver.solve();
-
-        // Повертаємо результат
         res.json({ success: true, data: result });
     } catch (e) {
         res.status(500).json({ success: false, error: e.message });
     }
 });
 
-app.listen(3000, () => console.log('Server started on port 3000'));
+app.post('/api/v1/explain', async (req, res) => {
+    try {
+        const explanation = await AIService.explain(req.body);
+        res.json({ success: true, explanation });
+    } catch (e) {
+        console.error(e); // Додай лог помилки, щоб бачити, якщо ключ API невірний
+        res.status(500).json({ success: false, error: e.message });
+    }
+});
+
+app.listen(3000, () => console.log('🚀 Server started on port 3000'));

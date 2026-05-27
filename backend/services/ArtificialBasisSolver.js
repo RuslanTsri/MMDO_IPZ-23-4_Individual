@@ -12,10 +12,10 @@ class ArtificialBasisSolver {
     solve() {
         let varsCount = this.origObj.length;
         let colNames = [];
-        let cPhase1 = []; // Цільова функція для Фази 1
-        let cPhase2 = []; // Цільова функція для Фази 2
+        let cPhase1 = [];
+        let cPhase2 = [];
 
-        // Оригінальні змінні
+
         for (let i = 1; i <= varsCount; i++) {
             colNames.push(`x${i}`);
             cPhase1.push(math.fraction(0));
@@ -28,7 +28,7 @@ class ArtificialBasisSolver {
         let sCount = 0;
         let aCount = 0;
 
-        // Побудова обмежень та додавання змінних
+
         this.constraints.forEach(c => {
             let row = c.coefs.map(v => math.fraction(v));
             if (c.sign === '<=') {
@@ -47,7 +47,7 @@ class ArtificialBasisSolver {
                 aCount++;
                 let aName = `a${aCount}`;
                 colNames.push(aName);
-                cPhase1.push(math.fraction(1)); // Штраф для Фази 1 (мінімізація)
+                cPhase1.push(math.fraction(1));
                 cPhase2.push(math.fraction(0));
                 basis.push(aName);
                 artificialCols.push(aName);
@@ -63,44 +63,44 @@ class ArtificialBasisSolver {
             matrix.push(row);
         });
 
-        // Формування одиничної матриці базису
+
         matrix.forEach((row, i) => {
             while (row.length < colNames.length) row.push(math.fraction(0));
             let basisVar = basis[i];
             let idx = colNames.indexOf(basisVar);
             row[idx] = math.fraction(1);
             if (this.constraints[i].sign === '>=') {
-                row[idx - 1] = math.fraction(-1); // Віднімаємо додаткову змінну
+                row[idx - 1] = math.fraction(-1);
             }
             row.push(math.fraction(this.constraints[i].rhs));
         });
 
-        let state = { matrix, basis, colNames, C: cPhase1, isMin: true }; // Фаза 1 завжди мінімізація
+        let state = { matrix, basis, colNames, C: cPhase1, isMin: true };
 
         if (artificialCols.length > 0) {
-            // --- ФАЗА 1 ---
+
             let zRow1 = this.calcZRow(state);
             this.saveIteration(state, zRow1, "ФАЗА 1: Початкова таблиця (пошук базису)");
             state = this.runSimplexLoop(state, "Фаза 1", []);
 
             if (!state.optimal) return this.formatResult("Задача не має обмеженого розв'язку (Фаза 1)");
 
-            // Перевіряємо, чи зійшлися штучні змінні до нуля (W = 0)
+
             let wVal = this.calcObjectiveValue(state);
             if (math.larger(math.abs(wVal), 1e-6)) {
                 return this.formatResult("Задача не має допустимих розв'язків (система обмежень суперечлива)");
             }
 
-            // Перехід до Фази 2: змінюємо цільову функцію на оригінальну
+
             state.C = cPhase2;
             state.isMin = this.isMin;
         } else {
-            // Якщо штучних змінних немає, одразу йдемо на Фазу 2
+
             state.C = cPhase2;
             state.isMin = this.isMin;
         }
 
-        // --- ФАЗА 2 ---
+
         let zRow2 = this.calcZRow(state);
         this.saveIteration(state, zRow2, "ФАЗА 2: Оптимізація цільової функції (Z)");
 
@@ -176,7 +176,7 @@ class ArtificialBasisSolver {
         let pivotCol = -1;
         let bestDelta = math.fraction(0);
         for (let i = 0; i < zRow.length - 1; i++) {
-            // Блокуємо повернення штучних змінних в базис на Другій фазі
+
             if (skipCols.includes(colNames[i])) continue;
 
             if (isMin) {

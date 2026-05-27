@@ -11,7 +11,7 @@ class SolverFactory {
                 return new SimplexSolver(builder.build());
 
             case 'graphical':
-                // Жорстка валідація
+
                 if (objective.length !== 2) {
                     throw new Error("Графічний метод підтримує виключно 2 змінні (x1, x2)!");
                 }
