@@ -1,0 +1,148 @@
+:root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+}
+
+body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; margin: 0; padding: 20px; }
+.container { max-width: 1600px; margin: 0 auto; } /* Розширили контейнер для спліт-скріну */
+
+header { background: var(--card); padding: 20px 30px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 25px; text-align: center; border-top: 5px solid var(--primary); }
+h1 { margin: 0 0 5px 0; color: var(--primary); font-size: 2.2rem; font-weight: 800; }
+.subtitle { color: var(--text-muted); font-size: 1.1rem; margin: 0; }
+
+/* ГОЛОВНИЙ ЛЕЙАУТ: Спліт-скрін */
+.app-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr; /* Ліва колонка менша, права під таблиці більша */
+    gap: 30px;
+    align-items: start;
+}
+
+/* На планшетах і телефонах робимо одну колонку */
+@media (max-width: 1200px) {
+    .app-layout { grid-template-columns: 1fr; }
+}
+
+.left-panel { display: flex; flex-direction: column; gap: 20px; }
+.right-panel { background: var(--card); border-radius: 16px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); min-height: 600px; }
+
+.step-card { background: var(--card); padding: 25px 30px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.step-header { display: flex; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--border); padding-bottom: 15px; }
+.step-badge { background: var(--primary); color: white; min-width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold; margin-right: 15px; }
+.step-title { font-size: 1.3rem; font-weight: 700; margin: 0; }
+.step-hint { color: var(--text-muted); font-size: 0.9rem; margin-top: 5px; display: block; }
+
+.input-group { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+.input-wrapper { display: flex; flex-direction: column; }
+.input-wrapper label { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+
+input[type="number"] { padding: 10px; border: 2px solid var(--border); border-radius: 8px; width: 70px; text-align: center; font-size: 1.1rem; font-weight: 600; transition: all 0.2s; color: var(--text); }
+input[type="number"]:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+select { padding: 10px; border: 2px solid var(--border); border-radius: 8px; font-size: 1rem; font-weight: bold; background: white; cursor: pointer; }
+
+.btn { padding: 12px 20px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-primary { background: var(--primary); color: white; width: 100%; font-size: 1.2rem; padding: 15px; margin-top: 10px; }
+.btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(37,99,235,0.3); }
+.btn-secondary { background: var(--bg); color: var(--text); border: 2px solid var(--border); }
+.btn-secondary:hover { background: var(--border); }
+.btn-accent { background: var(--accent); color: white; }
+.btn-accent:hover { background: var(--accent-hover); box-shadow: 0 10px 15px -3px rgba(16,185,129,0.3); }
+
+/* Математичні рівняння */
+.equation-row { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid var(--border); }
+.math-symbol { font-size: 1.1rem; font-weight: bold; color: var(--text-muted); user-select: none; }
+.math-var { font-size: 1.1rem; font-weight: 700; color: var(--primary); user-select: none; width: 25px; }
+
+/* Таблиці та результати */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); text-align: center; margin-top: 100px;}
+.empty-state h2 { margin-bottom: 5px; color: #cbd5e1; font-size: 2rem;}
+.result-status { text-align: center; padding: 20px; background: #dcfce7; color: #166534; border-radius: 12px; margin-bottom: 20px; border: 1px solid #bbf7d0; }
+.result-status h2 { margin: 0 0 10px 0; }
+.result-status p { margin: 0; font-size: 1.3rem; }
+
+.step-accordion { margin-bottom: 15px; background: var(--card); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+.step-accordion summary { padding: 15px 20px; background: #f8fafc; font-weight: 700; font-size: 1.05rem; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid transparent; }
+.step-accordion summary::-webkit-details-marker { display: none; }
+.step-accordion summary::after { content: '+'; font-size: 1.5rem; color: var(--primary); font-weight: normal; }
+.step-accordion[open] summary { border-bottom-color: var(--border); }
+.step-accordion[open] summary::after { content: '−'; }
+
+.step-content {
+    padding: 10px; /* Зменшили внутрішній відступ блоку */
+    overflow-x: auto;
+}
+.alloy-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Courier New', Courier, monospace; /* Більш щільний шрифт для цифр */
+    font-size: 0.9rem; /* Зменшили шрифт таблиці */
+    line-height: 1.2;
+}
+.alloy-table th, .alloy-table td {
+    border: 1px solid var(--border);
+    padding: 6px 8px; /* Сильно зменшили комірки (було 12px) */
+    text-align: center;
+    white-space: nowrap; /* Заборонили перенос дробів на новий рядок */
+}
+
+.alloy-table th {
+    background: #f1f5f9;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.85rem; /* Шапка ще трохи менша */
+}
+
+.alloy-table tr:last-child {
+    background: #eff6ff;
+    font-weight: bold;
+    border-top: 2px solid var(--primary);
+}
+/* РОБИМО КОМІРКИ КОМПАКТНИМИ */
+.equation-row {
+    display: flex;
+    align-items: center;
+    gap: 4px; /* Зменшили відстань між елементами */
+    margin-bottom: 5px;
+    flex-wrap: nowrap; /* ЗАБОРОНА ПЕРЕНОСУ НА НОВИЙ РЯДОК */
+    background: #f8fafc;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow-x: auto; /* Якщо екран зовсім малий, з'явиться скрол, але рядок не зламається */
+}
+
+input[type="number"] {
+    padding: 6px; /* Зменшили внутрішній відступ */
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    width: 45px; /* ЗВУЗИЛИ ПОЛЕ (було 70px) */
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* Зменшили відступи у математичних символів */
+.math-symbol { font-size: 1rem; font-weight: bold; color: var(--text-muted); user-select: none; margin: 0 2px; }
+.math-var { font-size: 1rem; font-weight: 700; color: var(--primary); user-select: none; width: 18px; }
+
+/* СТИЛЬ ДЛЯ ЖИВОГО ПЕРЕДПЕРЕГЛЯДУ (ПРЕДПРОСМОТР) */
+.equation-preview {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: #eff6ff;
+    padding: 6px 12px;
+    border-left: 4px solid var(--primary);
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 20px;
+    min-height: 24px;
+}

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal MMDO Solver | IPZ Edition</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1><i class="fa-solid fa-laptop-code" style="margin-right: 10px;"></i>Universal Optimizer v2.0</h1>
+        <p class="subtitle">Спеціально для ІПЗ-23-4 (Цимбалюк Руслан)</p>
+    </header>
+
+
+    <div class="app-layout">
+
+        <div class="left-panel">
+            <div class="input-wrapper" style="width: 100%; margin-top: 10px;">
+                <label>Метод розв'язання:</label>
+                <select id="solveMethodType" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid var(--border);">
+                    <option value="m_method">М-метод</option>
+                    <option value="artificial_basis">Метод штучного базису</option>
+                    <option value="graphical">Графічний метод</option>
+                </select>
+            </div>
+            <section class="step-card">
+                <div class="step-header">
+                    <div class="step-badge">1</div>
+                    <div>
+                        <h2 class="step-title">Розмірність</h2>
+                        <span class="step-hint">Вкажіть кількість змінних та обмежень</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div style="display: flex; gap: 10px; width: 100%;">
+                        <div class="input-wrapper" style="flex: 1;">
+                            <label>Змінних (x):</label>
+                            <input type="number" id="varsCount" value="5" min="1" max="15">
+                        </div>
+                        <div class="input-wrapper" style="flex: 1;">
+                            <label>Обмежень:</label>
+                            <input type="number" id="constCount" value="3" min="1" max="15">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; width: 100%;">
+                        <button class="btn btn-secondary" style="flex: 1; padding: 10px;" onclick="generateMatrix()">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                        <button class="btn btn-accent" style="flex: 2; padding: 10px;" onclick="fillMyVariant()">
+                            <i class="fa-solid fa-bolt"></i> Варіант
+                        </button>
+                        <button class="btn btn-primary" style="flex: 3; padding: 10px;" onclick="solve()">
+                            <i class="fa-solid fa-rocket"></i> РОЗРАХУВАТИ
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="step-card" id="matrixSectionCard" style="display: none;">
+                <div class="step-header">
+                    <div class="step-badge">2</div>
+                    <div>
+                        <h2 class="step-title">Умови задачі</h2>
+                        <span class="step-hint">Заповніть коефіцієнти рівнянь</span>
+                    </div>
+                </div>
+                <div id="matrixSection"></div>
+            </section>
+
+        </div>
+
+        <div class="right-panel">
+            <div class="step-header" style="margin-bottom: 0; border-bottom: none;">
+                <div class="step-badge" style="background: var(--accent);">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <div>
+                    <h2 class="step-title">Результати обчислень</h2>
+                    <span class="step-hint">Тут з'явиться покроковий алгоритм розв'язання</span>
+                </div>
+            </div>
+
+            <div id="results">
+                <div class="empty-state">
+                    <h2 style="font-size: 3rem; margin-bottom: 10px; color: #cbd5e1;"><i class="fa-solid fa-chart-column"></i></h2>
+                    <p>Заповніть дані зліва та натисніть "Розрахувати"</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function generateMatrix() {
+        const vars = parseInt(document.getElementById('varsCount').value);
+        const cons = parseInt(document.getElementById('constCount').value);
+
+        document.getElementById('matrixSectionCard').style.display = 'block';
+
+        // --- ЦІЛЬОВА ФУНКЦІЯ ---
+        let html = '<h3 style="margin-top: 0; font-size: 1.1rem;">Цільова функція (Z):</h3><div class="equation-row"><span class="math-symbol">Z = </span>';
+        for(let i=1; i<=vars; i++) {
+            html += `<input type="number" id="z_${i}" placeholder="0" oninput="updatePreviews()">`;
+            html += `<span class="math-var">x<sub>${i}</sub></span>`;
+            if (i < vars) html += `<span class="math-symbol">+</span>`;
+        }
+        html += `<span class="math-symbol" style="margin-left: 10px;"> &rarr; </span>
+                 <select id="methodSelect" onchange="updatePreviews()">
+                    <option value="min">min</option>
+                    <option value="max">max</option>
+                 </select></div>`;
+        html += `<div id="preview_z" class="equation-preview">Z = 0 &rarr; min</div>`;
+
+        // --- СИСТЕМА ОБМЕЖЕНЬ ---
+        html += '<h3 style="margin-top: 20px; font-size: 1.1rem;">Система обмежень:</h3>';
+        for(let i=1; i<=cons; i++) {
+            html += `<div class="equation-row">`;
+            for(let j=1; j<=vars; j++) {
+                html += `<input type="number" id="a_${i}_${j}" placeholder="0" oninput="updatePreviews()">`;
+                html += `<span class="math-var">x<sub>${j}</sub></span>`;
+                if (j < vars) html += `<span class="math-symbol">+</span>`;
+            }
+            html += `<select id="sign_${i}" style="margin: 0 5px; width: 60px; padding: 6px;" onchange="updatePreviews()">
+                        <option value="<=">&le;</option>
+                        <option value="=">=</option>
+                        <option value=">=">&ge;</option>
+                     </select>`;
+            html += `<input type="number" id="b_${i}" placeholder="0" oninput="updatePreviews()"></div>`;
+            html += `<div id="preview_c_${i}" class="equation-preview">0 = 0</div>`;
+        }
+
+        document.getElementById('matrixSection').innerHTML = html;
+        updatePreviews();
+    }
+
+    function updatePreviews() {
+        const vars = parseInt(document.getElementById('varsCount').value);
+        const cons = parseInt(document.getElementById('constCount').value);
+
+        let zTerms = [];
+        for(let i=1; i<=vars; i++) {
+            let val = parseFloat(document.getElementById(`z_${i}`).value) || 0;
+            if(val !== 0) zTerms.push(`${val}x<sub>${i}</sub>`);
+        }
+        let zStr = zTerms.length === 0 ? '0' : zTerms.join(' + ').replace(/\+ -/g, '- ');
+        let method = document.getElementById('methodSelect').options[document.getElementById('methodSelect').selectedIndex].text;
+        document.getElementById('preview_z').innerHTML = `Z = ${zStr} &rarr; ${method}`;
+
+        for(let i=1; i<=cons; i++) {
+            let cTerms = [];
+            for(let j=1; j<=vars; j++) {
+                let val = parseFloat(document.getElementById(`a_${i}_${j}`).value) || 0;
+                if(val !== 0) cTerms.push(`${val}x<sub>${j}</sub>`);
+            }
+            let leftSide = cTerms.length === 0 ? '0' : cTerms.join(' + ').replace(/\+ -/g, '- ');
+            let sign = document.getElementById(`sign_${i}`).options[document.getElementById(`sign_${i}`).selectedIndex].text;
+            let bVal = parseFloat(document.getElementById(`b_${i}`).value) || 0;
+
+            document.getElementById(`preview_c_${i}`).innerHTML = `${leftSide} ${sign} ${bVal}`;
+        }
+    }
+
+    function fillMyVariant() {
+        const solveMethod = document.getElementById('solveMethodType').value;
+
+        if (solveMethod === 'graphical') {
+            // РОЗУМНЕ ЗАПОВНЕННЯ ДЛЯ ГРАФІЧНОГО МЕТОДУ (2 Змінні)
+            document.getElementById('varsCount').value = 2;
+            document.getElementById('constCount').value = 3;
+            generateMatrix();
+
+            // Z = 3x1 + 2x2 -> max
+            document.getElementById('z_1').value = 3;
+            document.getElementById('z_2').value = 2;
+            document.getElementById('methodSelect').value = 'max';
+
+            // Обмеження 1: 1x1 + 2x2 <= 6
+            document.getElementById('a_1_1').value = 1; document.getElementById('a_1_2').value = 2;
+            document.getElementById('sign_1').value = '<='; document.getElementById('b_1').value = 6;
+
+            // Обмеження 2: 2x1 + 1x2 <= 8
+            document.getElementById('a_2_1').value = 2; document.getElementById('a_2_2').value = 1;
+            document.getElementById('sign_2').value = '<='; document.getElementById('b_2').value = 8;
+
+            // Обмеження 3: -1x1 + 1x2 <= 1
+            document.getElementById('a_3_1').value = -1; document.getElementById('a_3_2').value = 1;
+            document.getElementById('sign_3').value = '<='; document.getElementById('b_3').value = 1;
+
+        } else {
+            // СТАНДАРТНЕ ЗАПОВНЕННЯ ДЛЯ М-МЕТОДУ (5 Змінних)
+            document.getElementById('varsCount').value = 5;
+            document.getElementById('constCount').value = 3;
+            generateMatrix();
+
+            const prices = [8, 17, 10, 12, 15];
+            prices.forEach((p, i) => document.getElementById(`z_${i+1}`).value = p);
+            document.getElementById('methodSelect').value = 'min';
+
+            [1, 1, 1, 1, 1].forEach((v, j) => document.getElementById(`a_1_${j+1}`).value = v);
+            document.getElementById('sign_1').value = '=';
+            document.getElementById('b_1').value = 1;
+
+            const tin = [45, 10, 40, 35, 20];
+            tin.forEach((v, j) => document.getElementById(`a_2_${j+1}`).value = v);
+            document.getElementById('sign_2').value = '<=';
+            document.getElementById('b_2').value = 40;
+
+            const zinc = [40, 80, 30, 25, 70];
+            zinc.forEach((v, j) => document.getElementById(`a_3_${j+1}`).value = v);
+            document.getElementById('sign_3').value = '>=';
+            document.getElementById('b_3').value = 20;
+        }
+
+        updatePreviews();
+        clearResults(); // Очищаємо екран при заповненні нових даних
+    }
+
+    async function solve() {
+        const varsCount = parseInt(document.getElementById('varsCount').value);
+        const constCount = parseInt(document.getElementById('constCount').value);
+        const method = document.getElementById('methodSelect').value;
+        const solveMethod = document.getElementById('solveMethodType').value;
+
+        const objective = [];
+        for(let i = 1; i <= varsCount; i++) {
+            objective.push(parseFloat(document.getElementById(`z_${i}`).value) || 0);
+        }
+
+        const constraints = [];
+        for(let i = 1; i <= constCount; i++) {
+            const coefs = [];
+            for(let j = 1; j <= varsCount; j++) {
+                coefs.push(parseFloat(document.getElementById(`a_${i}_${j}`).value) || 0);
+            }
+            constraints.push({
+                coefs: coefs,
+                sign: document.getElementById(`sign_${i}`).value,
+                rhs: parseFloat(document.getElementById(`b_${i}`).value) || 0
+            });
+        }
+
+        const payload = { method: method, solveMethod: solveMethod, objective: objective, constraints: constraints };
+        const resultsDiv = document.getElementById('results');
+
+        resultsDiv.innerHTML = `
+            <div class="empty-state" style="margin-top: 50px;">
+                <h2 style="color: var(--primary); font-size: 3rem; margin-bottom: 10px;">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                </h2>
+                <h2 style="color: var(--primary);">Обчислення...</h2>
+            </div>`;
+
+        try {
+            const response = await fetch('/api/v1/solve', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const res = await response.json();
+
+            if(res.success) {
+                let html = `
+                <div class="result-status" style="margin-top: 20px;">
+                    <h2><i class="fa-solid fa-square-check" style="margin-right: 8px;"></i>${res.data.status}</h2>`;
+
+                if (res.data.objectiveValue !== undefined) {
+                    // Якщо є простий дріб для Z, виводимо його
+                    let valStr = res.data.objectiveValue;
+                    if (res.data.objectiveFrac) {
+                        valStr += ` <span style="color:var(--text-muted); font-size:0.9em;">[${res.data.objectiveFrac}]</span>`;
+                    }
+                    html += `<p>Оптимальне значення (Z) = <b>${valStr}</b></p>`;
+                }
+                html += `</div>`;
+
+                if (res.data.iterations) {
+                    res.data.iterations.forEach((iter, index) => {
+                        const isOpen = index === 0 || index === res.data.iterations.length - 1 ? "open" : "";
+                        html += `
+                        <details class="step-accordion" ${isOpen}>
+                            <summary><i class="fa-solid fa-table"></i> Крок ${iter.step}: ${iter.type}</summary>
+                            <div class="step-content">
+                                <table class="alloy-table">
+                                    ${iter.rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}
+                                </table>
+                            </div>
+                        </details>`;
+                    });
+                    resultsDiv.innerHTML = html;
+                }
+                else if (res.data.type === 'graphical' && res.data.polygon) {
+
+                    // Формуємо красивий вивід оптимальної точки M* з дробами
+                    const bpX = res.data.bestPoint.xFrac ? `${res.data.bestPoint.x} [${res.data.bestPoint.xFrac}]` : res.data.bestPoint.x;
+                    const bpY = res.data.bestPoint.yFrac ? `${res.data.bestPoint.y} [${res.data.bestPoint.yFrac}]` : res.data.bestPoint.y;
+
+                    html += `
+                    <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 8px; border: 1px solid var(--border);">
+                        <h3>Область допустимих розв'язків</h3>
+                        <p>Оптимальна точка: M* (${bpX}; ${bpY})</p>
+                        <canvas id="myChart" width="400" height="300"></canvas>
+
+                        <div style="margin-top: 15px;">
+                            <h4>Координати вершин (перевірка Z):</h4>
+                            <ul>
+                                ${res.data.allValidPoints.map(p => {
+                        // Форматуємо кожну вершину
+                        let px = p.xFrac ? `${p.x} [${p.xFrac}]` : p.x;
+                        let py = p.yFrac ? `${p.y} [${p.yFrac}]` : p.y;
+                        let pz = p.zFrac ? `${p.z} [${p.zFrac}]` : p.z;
+                        let isOpt = p.z === res.data.objectiveValue ? '<b style="color:var(--primary); marginLeft: 5px;">(Оптимум)</b>' : '';
+
+                        return `<li>M(${px}; ${py}) &rarr; Z = <b>${pz}</b> ${isOpt}</li>`;
+                    }).join('')}
+                            </ul>
+                        </div>
+                    </div>`;
+
+                    resultsDiv.innerHTML = html;
+
+                    const ctx = document.getElementById('myChart').getContext('2d');
+                    const polyData = [...res.data.polygon, res.data.polygon[0]];
+
+                    new Chart(ctx, {
+                        type: 'scatter',
+                        data: {
+                            datasets: [
+                                {
+                                    label: 'Область рішень',
+                                    data: polyData,
+                                    backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                                    borderColor: 'rgba(99, 102, 241, 1)',
+                                    borderWidth: 2,
+                                    showLine: true,
+                                    fill: true,
+                                    tension: 0
+                                },
+                                {
+                                    label: 'Оптимальна точка',
+                                    data: [res.data.bestPoint],
+                                    backgroundColor: '#ef4444',
+                                    pointRadius: 6
+                                }
+                            ]
+                        },
+                        options: {
+                            scales: {
+                                x: { type: 'linear', position: 'bottom', title: { display: true, text: 'x1' }, min: 0 },
+                                y: { title: { display: true, text: 'x2' }, min: 0 }
+                            }
+                        }
+                    });
+                } else {
+                    resultsDiv.innerHTML = html;
+                }
+            } else {
+                resultsDiv.innerHTML = `<div class="result-status" style="background:#fee2e2; color:#991b1b; border-color:#fecaca; margin-top: 20px;"><h2><i class="fa-solid fa-triangle-exclamation"></i> Помилка</h2><p>${res.error}</p></div>`;
+            }
+        } catch (e) {
+            resultsDiv.innerHTML = `<div class="result-status" style="background:#fee2e2; color:#991b1b; border-color:#fecaca; margin-top: 20px;"><h2><i class="fa-solid fa-network-wired"></i> Помилка мережі</h2><p>Переконайся, що backend запущено!</p></div>`;
+        }
+    }
+
+    // === ФУНКЦІЇ ДЛЯ КЕРУВАННЯ ІНТЕРФЕЙСОМ ===
+    function clearResults() {
+        document.getElementById('results').innerHTML = `
+            <div class="empty-state">
+                <h2 style="font-size: 3rem; margin-bottom: 10px; color: #cbd5e1;"><i class="fa-solid fa-chart-column"></i></h2>
+                <p>Заповніть дані зліва та натисніть "Розрахувати"</p>
+            </div>`;
+    }
+
+    window.onload = () => {
+        generateMatrix();
+
+        // 1. Слухач на зміну методу розв'язання
+        document.getElementById('solveMethodType').addEventListener('change', function(e) {
+            const varsInput = document.getElementById('varsCount');
+            if (e.target.value === 'graphical') {
+                varsInput.value = 2; // Примусово 2 змінні
+                varsInput.disabled = true; // Блокуємо зміну
+            } else {
+                varsInput.disabled = false; // Розблоковуємо для М-методу
+            }
+            generateMatrix(); // Перемальовуємо матрицю
+            clearResults();   // МИТТЄВО очищаємо праву панель!
+        });
+
+        // 2. Очищаємо праву панель при зміні розмірності вручну
+        document.getElementById('varsCount').addEventListener('input', clearResults);
+        document.getElementById('constCount').addEventListener('input', clearResults);
+    };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>
